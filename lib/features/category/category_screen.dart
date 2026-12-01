@@ -868,25 +868,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   Row(
                     children: [
                       if (!widget.isRootTab && Navigator.canPop(context)) ...[
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            Navigator.pop(context);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(9),
-                            decoration: BoxDecoration(
-                              color: cardBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border:
-                                  Border.all(color: borderColor, width: 0.8),
-                            ),
-                            child: Icon(
-                              CupertinoIcons.chevron_back,
-                              color: textColor,
-                              size: 20,
-                            ),
-                          ),
+                        CircularGlassButton(
+                          size: 42,
+                          icon: CupertinoIcons.back,
+                          iconSize: 20,
+                          isDark: isDark,
+                          onTap: () => Navigator.pop(context),
                         ),
                         const SizedBox(width: 14),
                       ],

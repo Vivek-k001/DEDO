@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/widgets/jelly_glass_button.dart';
 
 class BirthdayCelebrationModal extends StatefulWidget {
   final String userName;
@@ -269,26 +270,12 @@ class _BirthdayCelebrationModalState extends State<BirthdayCelebrationModal>
                                   ),
 
                                   // Close button
-                                  GestureDetector(
+                                  JellyGlassButton(
+                                    size: 32,
+                                    icon: CupertinoIcons.xmark,
+                                    iconSize: 15,
+                                    isDark: isDark,
                                     onTap: widget.onDismiss,
-                                    child: Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: (isDark
-                                                ? Colors.white
-                                                : Colors.black)
-                                            .withValues(alpha: 0.08),
-                                      ),
-                                      child: Icon(
-                                        CupertinoIcons.xmark,
-                                        size: 15,
-                                        color: isDark
-                                            ? Colors.white.withValues(alpha: 0.65)
-                                            : Colors.black.withValues(alpha: 0.55),
-                                      ),
-                                    ),
                                   ),
                                 ],
                               ),

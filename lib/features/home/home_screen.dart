@@ -23,8 +23,8 @@ import '../../services/hive_service.dart';
 import '../profile/widgets/birthday_picker_modal.dart';
 import 'widgets/stacked_sticky_icon.dart';
 import '../notes/sticky_grid_overlay.dart';
-import '../../core/widgets/circular_glass_button.dart';
 import '../../core/widgets/fluent_liquid_glass_button.dart';
+import '../../core/widgets/jelly_glass_button.dart';
 import '../tracklist/track_list_dashboard_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -332,7 +332,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
                   ),
                 ),
                 // TrackList Launcher
-                CircularGlassButton(
+                JellyGlassButton(
                   size: 44,
                   icon: CupertinoIcons.square_list,
                   iconSize: 20,
@@ -349,7 +349,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
                 ),
                 const SizedBox(width: 10),
                 // Focus Mode Launcher
-                CircularGlassButton(
+                JellyGlassButton(
                   size: 44,
                   icon: focusState.isRunning
                       ? CupertinoIcons.flame_fill
@@ -363,7 +363,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
                 ),
                 const SizedBox(width: 10),
                 // Theme toggle
-                CircularGlassButton(
+                JellyGlassButton(
                   size: 44,
                   icon: widget.isDark
                       ? CupertinoIcons.sun_max_fill

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/sticky_note.dart';
 import '../../../providers/sticky_note_provider.dart';
+import '../../core/widgets/jelly_glass_button.dart';
 
 class StickyGridOverlay extends ConsumerStatefulWidget {
   final bool isDark;
@@ -135,16 +136,20 @@ class _StickyGridOverlayState extends ConsumerState<StickyGridOverlay>
                       const Spacer(),
 
                       // Add button
-                      _IosIconButton(
+                      JellyGlassButton(
+                        size: 44,
                         icon: CupertinoIcons.add,
+                        iconSize: 20,
                         isDark: widget.isDark,
                         onTap: _addNewNote,
                       ),
                       const SizedBox(width: 12),
 
                       // Close button
-                      _IosIconButton(
+                      JellyGlassButton(
+                        size: 44,
                         icon: CupertinoIcons.xmark,
+                        iconSize: 20,
                         isDark: widget.isDark,
                         onTap: () {
                           HapticFeedback.selectionClick();
@@ -1129,183 +1134,6 @@ class _StickyDetailModalState extends State<_StickyDetailModal> {
   }
 }
 
-// ─── iOS 27 Liquid Glass Icon Button ─────────────────────────────────────────
-// Implements Apple's Liquid Glass design: layered glass sphere with
-// specular top-edge highlight, soft depth shadow, and physical press scale.
-
-class _IosIconButton extends StatefulWidget {
-  final IconData icon;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _IosIconButton({
-    required this.icon,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  State<_IosIconButton> createState() => _IosIconButtonState();
-}
-
-class _IosIconButtonState extends State<_IosIconButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pressCtrl;
-  late final Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _pressCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-      reverseDuration: const Duration(milliseconds: 220),
-    );
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.86).animate(
-      CurvedAnimation(parent: _pressCtrl, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _pressCtrl.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
-    _pressCtrl.forward();
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    _pressCtrl.reverse();
-    widget.onTap();
-  }
-
-  void _onTapCancel() => _pressCtrl.reverse();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = widget.isDark;
-
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: ScaleTransition(
-        scale: _scaleAnim,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // ── Layer 1: Depth shadow (physical elevation) ──
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark
-                          ? Colors.black.withValues(alpha: 0.45)
-                          : Colors.black.withValues(alpha: 0.16),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                    BoxShadow(
-                      color: isDark
-                          ? Colors.black.withValues(alpha: 0.22)
-                          : Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ── Layer 2: Glass base with circular refractive body & blur ──
-              ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.25, -0.35),
-                        radius: 0.95,
-                        colors: isDark
-                            ? [
-                                Colors.white.withValues(alpha: 0.18),
-                                Colors.white.withValues(alpha: 0.05),
-                                Colors.black.withValues(alpha: 0.28),
-                              ]
-                            : [
-                                Colors.white.withValues(alpha: 0.92),
-                                Colors.white.withValues(alpha: 0.55),
-                                Colors.white.withValues(alpha: 0.32),
-                              ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Layer 3: Circular Rim Light ──
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _CircularGlassRimPainter(isDark: isDark),
-                  ),
-                ),
-              ),
-
-              // ── Layer 4: Icon (bold glyph) ──
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Icon(
-                    widget.icon,
-                    size: 20,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.98)
-                        : const Color(0xFF111111),
-                    shadows: [
-                      Shadow(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : Colors.black.withValues(alpha: 0.7),
-                        blurRadius: 1.2,
-                      ),
-                      Shadow(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.5)
-                            : Colors.black.withValues(alpha: 0.5),
-                        blurRadius: 0.6,
-                      ),
-                    ],
-                  ),
-                  Icon(
-                    widget.icon,
-                    size: 20,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.98)
-                        : const Color(0xFF111111),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ─── Custom iOS Spring Curve ──────────────────────────────────────────────────
 
 class SpringCurve extends Curve {
@@ -1314,69 +1142,6 @@ class SpringCurve extends Curve {
   @override
   double transformInternal(double t) {
     return -math.pow(math.e, -7 * t) * math.cos(8 * t) + 1;
-  }
-}
-
-// ─── Circular Liquid Glass Rim Painter ───────────────────────────────────────
-// Accurately renders circular rim lighting, top-left specular illumination,
-// and bottom bounce reflection based on Apple's Liquid Glass optics.
-
-class _CircularGlassRimPainter extends CustomPainter {
-  final bool isDark;
-
-  const _CircularGlassRimPainter({required this.isDark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - 1.2) / 2;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    // 1. Full perimeter baseline outline (delicate glass contour)
-    final baseOutlinePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..color = isDark
-          ? Colors.white.withValues(alpha: 0.14)
-          : Colors.white.withValues(alpha: 0.45);
-    canvas.drawCircle(center, radius, baseOutlinePaint);
-
-    // 2. Dynamic SweepGradient Rim Light
-    // Simulates directional light entering from top-left (approx. 225 deg / -3*pi/4)
-    // with a primary specular crescent and a subtle bottom bounce
-    final rimLightPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..shader = SweepGradient(
-        center: Alignment.center,
-        startAngle: 0.0,
-        endAngle: math.pi * 2,
-        colors: isDark
-            ? [
-                Colors.white.withValues(alpha: 0.08),  // Right (shadowed edge)
-                Colors.white.withValues(alpha: 0.32),  // Bottom (ambient bounce)
-                Colors.white.withValues(alpha: 0.10),  // Bottom-left transition
-                Colors.white.withValues(alpha: 0.85),  // Top-left (bright specular rim)
-                Colors.white.withValues(alpha: 0.50),  // Top transition
-                Colors.white.withValues(alpha: 0.08),  // Right (shadowed edge)
-              ]
-            : [
-                Colors.white.withValues(alpha: 0.25),
-                Colors.white.withValues(alpha: 0.60),
-                Colors.white.withValues(alpha: 0.30),
-                Colors.white.withValues(alpha: 0.98),
-                Colors.white.withValues(alpha: 0.70),
-                Colors.white.withValues(alpha: 0.25),
-              ],
-        stops: const [0.0, 0.25, 0.45, 0.68, 0.85, 1.0],
-      ).createShader(rect);
-
-    canvas.drawCircle(center, radius, rimLightPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CircularGlassRimPainter oldDelegate) {
-    return oldDelegate.isDark != isDark;
   }
 }
 

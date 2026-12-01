@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../core/widgets/glass_background.dart';
 import '../../core/widgets/glass_container.dart';
 import '../../core/widgets/glass_button.dart';
 import '../../core/widgets/glass_text_field.dart';
+import '../../core/widgets/jelly_glass_button.dart';
 import '../../models/task.dart';
 import '../../models/category.dart';
 import '../../providers/task_provider.dart';
@@ -180,18 +182,12 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                   // ─── Header ─────────────────────────────────────────────
                   Row(
                     children: [
-                      GestureDetector(
+                      JellyGlassButton(
+                        size: 44,
+                        icon: CupertinoIcons.back,
+                        iconSize: 20,
+                        isDark: isDark,
                         onTap: () => Navigator.pop(context),
-                        child: GlassContainer(
-                          padding: const EdgeInsets.all(10),
-                          borderRadius: GlassTheme.radiusMedium,
-                          child: Icon(
-                            Icons.arrow_back_rounded,
-                            color:
-                                isDark ? Colors.white : const Color(0xFF1A0A2E),
-                            size: 22,
-                          ),
-                        ),
                       ),
                       const SizedBox(width: 16),
                       Text(

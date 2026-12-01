@@ -1,17 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'jelly_glass_button.dart';
 
 /// iOS Liquid Glass Circular Action Button
 ///
-/// Implements Apple's signature Liquid Glass optics from the Sticky Note X button:
-/// 1. Physical depth drop shadows (ambient 14px + elevation contact 4px)
-/// 2. Radial refractive glass body with BackdropFilter blur 18 and directional gradient
-/// 3. Directional 315° rim light sweep gradient with specular crescent and bottom bounce
-/// 4. Specular shadow-glow icon glyph
-/// 5. Physical spring scale press interaction (0.86) and haptics
-class CircularGlassButton extends StatefulWidget {
+/// Uses the shared [JellyGlassButton] design: opposing-diagonal specular rim
+/// reflection (`GlassRimPainter`), soft inner bevel, light/dark glass body,
+/// and non-dragging haptic + squishy spring tap bounce.
+class CircularGlassButton extends StatelessWidget {
   final double size;
   final IconData? icon;
   final double? iconSize;
@@ -36,199 +33,26 @@ class CircularGlassButton extends StatefulWidget {
   });
 
   @override
-  State<CircularGlassButton> createState() => _CircularGlassButtonState();
-}
-
-class _CircularGlassButtonState extends State<CircularGlassButton>
-    with SingleTickerProviderStateMixin {
-  bool _isPressed = false;
-
-  void _onTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
-    setState(() => _isPressed = true);
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    setState(() => _isPressed = false);
-    widget.onTap();
-  }
-
-  void _onTapCancel() => setState(() => _isPressed = false);
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDark;
-    final size = widget.size;
-    final effectiveIconSize = widget.iconSize ?? (size * 0.46);
-    final effectiveIconColor = widget.iconColor ??
-        (isDark ? Colors.white.withValues(alpha: 0.98) : const Color(0xFF111111));
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.86 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeInOut,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              // ── Layer 1: Depth shadow (physical elevation) ──
-              Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.glowColor ??
-                          (isDark
-                              ? Colors.black.withValues(alpha: 0.45)
-                              : Colors.black.withValues(alpha: 0.16)),
-                      blurRadius: size > 50 ? 16 : 14,
-                      offset: Offset(0, size > 50 ? 5 : 4),
-                    ),
-                    BoxShadow(
-                      color: isDark
-                          ? Colors.black.withValues(alpha: 0.22)
-                          : Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ── Layer 2: Glass base with circular refractive body & blur 18 ──
-              ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.25, -0.35),
-                        radius: 0.95,
-                        colors: isDark
-                            ? [
-                                Colors.white.withValues(alpha: 0.18),
-                                Colors.white.withValues(alpha: 0.05),
-                                Colors.black.withValues(alpha: 0.28),
-                              ]
-                            : [
-                                Colors.white.withValues(alpha: 0.92),
-                                Colors.white.withValues(alpha: 0.55),
-                                Colors.white.withValues(alpha: 0.32),
-                              ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Layer 3: Circular Rim Light ──
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: CircularGlassRimPainter(isDark: isDark),
-                  ),
-                ),
-              ),
-
-              // ── Layer 4: Icon or Child (bold glyph with specular depth) ──
-              if (widget.icon != null)
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(
-                      widget.icon,
-                      size: effectiveIconSize,
-                      color: effectiveIconColor,
-                      shadows: [
-                        Shadow(
-                          color: widget.iconColor != null
-                              ? widget.iconColor!.withValues(alpha: 0.5)
-                              : (isDark
-                                  ? Colors.white.withValues(alpha: 0.7)
-                                  : Colors.black.withValues(alpha: 0.7)),
-                          blurRadius: 1.2,
-                        ),
-                        Shadow(
-                          color: widget.iconColor != null
-                              ? widget.iconColor!.withValues(alpha: 0.3)
-                              : (isDark
-                                  ? Colors.white.withValues(alpha: 0.5)
-                                  : Colors.black.withValues(alpha: 0.5)),
-                          blurRadius: 0.6,
-                        ),
-                      ],
-                    ),
-                    Icon(
-                      widget.icon,
-                      size: effectiveIconSize,
-                      color: effectiveIconColor,
-                    ),
-                  ],
-                )
-              else if (widget.child != null)
-                widget.child!,
-
-              // ── Optional: Mini Status Badge (e.g. Focus Timer) ──
-              if (widget.badgeText != null)
-                Positioned(
-                  top: -3,
-                  right: -6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0A84FF),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF0A84FF).withValues(alpha: 0.5),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      widget.badgeText!,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+    return JellyGlassButton(
+      size: size,
+      icon: icon,
+      iconSize: iconSize,
+      iconColor: iconColor,
+      badgeText: badgeText,
+      glowColor: glowColor,
+      isDark: isDark,
+      onTap: onTap,
+      child: child,
     );
   }
 }
 
 /// iOS Liquid Glass Pill / Stadium Action Button
 ///
-/// Implements the exact same multi-layer Liquid Glass optical recipe as the
-/// signature circular action button, but configured for stadium / pill buttons:
-/// - Layer 1: Ambient elevation & contact shadows
-/// - Layer 2: Stadium refractive glass body with BackdropFilter blur 18 and radial gradient
-/// - Layer 3: Continuous 315° specular rim light contour
-/// - Layer 4: Bold content row (icon + label)
-/// - Snappy press scale interaction (0.92) with haptics
-class LiquidGlassPillButton extends StatefulWidget {
+/// Shares the exact `GlassRimPainter` opposing-diagonal reflection, soft inner
+/// bevel, and squishy haptic spring tap physics with [JellyGlassButton].
+class LiquidGlassPillButton extends StatelessWidget {
   final Widget child;
   final bool isDark;
   final VoidCallback onTap;
@@ -251,136 +75,96 @@ class LiquidGlassPillButton extends StatefulWidget {
   });
 
   @override
-  State<LiquidGlassPillButton> createState() => _LiquidGlassPillButtonState();
-}
-
-class _LiquidGlassPillButtonState extends State<LiquidGlassPillButton>
-    with SingleTickerProviderStateMixin {
-  bool _isPressed = false;
-
-  void _onTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
-    setState(() => _isPressed = true);
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    setState(() => _isPressed = false);
-    widget.onTap();
-  }
-
-  void _onTapCancel() => setState(() => _isPressed = false);
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDark;
-    final isSelected = widget.isSelected;
-    final accent = widget.selectedColor ?? const Color(0xFF0A84FF);
-    final rrect = BorderRadius.circular(widget.borderRadius);
+    final accent = selectedColor ?? const Color(0xFF0A84FF);
+    final baseFill = isSelected
+        ? Color.alphaBlend(
+            accent.withValues(alpha: isDark ? 0.72 : 0.85),
+            isDark ? const Color(0xFF1F1F1F) : Colors.white,
+          )
+        : (isDark ? const Color(0xFF1F1F1F) : const Color(0xFFE3E3EA));
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.90 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeInOut,
-        child: Container(
+    final peakTL = isDark ? 0.58 : (isSelected ? 0.72 : 0.94);
+    final peakBR = isDark ? 0.50 : (isSelected ? 0.62 : 0.82);
+    final trough = isDark ? 0.04 : 0.10;
+    final innerGlow = isDark ? 0.18 : 0.26;
+    final rrect = BorderRadius.circular(borderRadius);
+
+    return JellySquishTap(
+      maxScaleOffset: 0.04,
+      onTap: onTap,
+      builder: (_, isEngaged, touchAngle, shimmerStrength, __) {
+        final fillColor = isEngaged
+            ? Color.alphaBlend(
+                Colors.white.withValues(alpha: isDark ? 0.16 : 0.32),
+                baseFill,
+              )
+            : baseFill;
+
+        return Container(
           decoration: BoxDecoration(
             borderRadius: rrect,
             boxShadow: [
               BoxShadow(
-                color: widget.glowColor ??
-                    (isDark
-                        ? Colors.black.withValues(alpha: 0.40)
-                        : Colors.black.withValues(alpha: 0.14)),
-                blurRadius: 12,
-                offset: const Offset(0, 3.5),
-              ),
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.20)
-                    : Colors.black.withValues(alpha: 0.05),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
+                color: glowColor ??
+                    (isSelected
+                        ? accent.withValues(alpha: isDark ? 0.35 : 0.28)
+                        : Colors.black.withValues(alpha: isDark ? 0.28 : 0.10)),
+                blurRadius: isSelected ? 12 : (isDark ? 8 : 10),
+                offset: Offset(0, isDark ? 2 : 3),
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: rrect,
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Stack(
-                children: [
-                  // ── Layer 2: Stadium Refractive Glass Body ──
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: rrect,
-                        gradient: RadialGradient(
-                          center: const Alignment(-0.25, -0.35),
-                          radius: 1.2,
-                          colors: isSelected
-                              ? (isDark
-                                  ? [
-                                      accent.withValues(alpha: 0.50),
-                                      accent.withValues(alpha: 0.25),
-                                      Colors.black.withValues(alpha: 0.30),
-                                    ]
-                                  : [
-                                      accent.withValues(alpha: 0.35),
-                                      accent.withValues(alpha: 0.18),
-                                      Colors.white.withValues(alpha: 0.65),
-                                    ])
-                              : (isDark
-                                  ? [
-                                      Colors.white.withValues(alpha: 0.22),
-                                      Colors.white.withValues(alpha: 0.08),
-                                      Colors.black.withValues(alpha: 0.22),
-                                    ]
-                                  : [
-                                      Colors.white.withValues(alpha: 0.94),
-                                      Colors.white.withValues(alpha: 0.60),
-                                      Colors.white.withValues(alpha: 0.38),
-                                    ]),
-                          stops: const [0.0, 0.55, 1.0],
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: CustomPaint(
+                foregroundPainter: GlassRimPainter(
+                  radius: borderRadius,
+                  strokeWidth: 1.05,
+                  peakTopLeftAlpha: peakTL,
+                  peakBottomRightAlpha: peakBR,
+                  troughAlpha: trough,
+                  innerGlowAlpha: innerGlow,
+                  pullAngle: touchAngle,
+                  pullStrength: shimmerStrength,
+                ),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 110),
+                  decoration: BoxDecoration(
+                    borderRadius: rrect,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.alphaBlend(
+                          Colors.white.withValues(alpha: isDark ? 0.05 : 0.26),
+                          fillColor,
                         ),
-                      ),
+                        fillColor,
+                        Color.alphaBlend(
+                          Colors.black.withValues(alpha: isDark ? 0.06 : 0.04),
+                          fillColor,
+                        ),
+                      ],
                     ),
                   ),
-
-                  // ── Layer 3: Pill Specular Rim Light ──
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: PillGlassRimPainter(
-                          isDark: isDark,
-                          borderRadius: widget.borderRadius,
-                        ),
-                      ),
-                    ),
+                  child: Padding(
+                    padding: padding,
+                    child: child,
                   ),
-
-                  // ── Layer 4: Content ──
-                  Padding(
-                    padding: widget.padding,
-                    child: widget.child,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
 /// Circular Liquid Glass Rim Painter
-///
-/// Accurately renders circular rim lighting, top-left specular illumination,
-/// and bottom bounce reflection based on Apple's Liquid Glass optics.
 class CircularGlassRimPainter extends CustomPainter {
   final bool isDark;
 
@@ -392,7 +176,6 @@ class CircularGlassRimPainter extends CustomPainter {
     final radius = (size.width - 1.2) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    // 1. Full perimeter baseline outline (delicate glass contour)
     final baseOutlinePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.85
@@ -401,7 +184,6 @@ class CircularGlassRimPainter extends CustomPainter {
           : Colors.white.withValues(alpha: 0.45);
     canvas.drawCircle(center, radius, baseOutlinePaint);
 
-    // 2. Dynamic SweepGradient Rim Light
     final rimLightPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width > 50 ? 1.3 : 1.1
@@ -411,12 +193,12 @@ class CircularGlassRimPainter extends CustomPainter {
         endAngle: math.pi * 2,
         colors: isDark
             ? [
-                Colors.white.withValues(alpha: 0.08), // Right (shadowed edge)
-                Colors.white.withValues(alpha: 0.32), // Bottom (ambient bounce)
-                Colors.white.withValues(alpha: 0.10), // Bottom-left transition
-                Colors.white.withValues(alpha: 0.85), // Top-left (bright specular rim)
-                Colors.white.withValues(alpha: 0.50), // Top transition
-                Colors.white.withValues(alpha: 0.08), // Right (shadowed edge)
+                Colors.white.withValues(alpha: 0.08),
+                Colors.white.withValues(alpha: 0.32),
+                Colors.white.withValues(alpha: 0.10),
+                Colors.white.withValues(alpha: 0.85),
+                Colors.white.withValues(alpha: 0.50),
+                Colors.white.withValues(alpha: 0.08),
               ]
             : [
                 Colors.white.withValues(alpha: 0.25),
@@ -451,9 +233,9 @@ class PillGlassRimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTWH(0.5, 0.5, size.width - 1.0, size.height - 1.0);
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius - 0.5));
+    final rrect =
+        RRect.fromRectAndRadius(rect, Radius.circular(borderRadius - 0.5));
 
-    // 1. Baseline contour outline
     final baseOutlinePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.85
@@ -462,7 +244,6 @@ class PillGlassRimPainter extends CustomPainter {
           : Colors.white.withValues(alpha: 0.45);
     canvas.drawRRect(rrect, baseOutlinePaint);
 
-    // 2. Continuous 315° specular rim light
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.15
@@ -471,16 +252,16 @@ class PillGlassRimPainter extends CustomPainter {
         end: const Alignment(0.8, 1.0),
         colors: isDark
             ? [
-                Colors.white.withValues(alpha: 0.88), // Lit top-left
-                Colors.white.withValues(alpha: 0.48), // Top
-                Colors.white.withValues(alpha: 0.10), // Right
-                Colors.white.withValues(alpha: 0.38), // Bottom bounce
+                Colors.white.withValues(alpha: 0.88),
+                Colors.white.withValues(alpha: 0.48),
+                Colors.white.withValues(alpha: 0.10),
+                Colors.white.withValues(alpha: 0.38),
               ]
             : [
-                Colors.white.withValues(alpha: 0.98), // Lit top-left
-                Colors.white.withValues(alpha: 0.75), // Top
-                Colors.white.withValues(alpha: 0.22), // Right
-                Colors.white.withValues(alpha: 0.65), // Bottom bounce
+                Colors.white.withValues(alpha: 0.98),
+                Colors.white.withValues(alpha: 0.75),
+                Colors.white.withValues(alpha: 0.22),
+                Colors.white.withValues(alpha: 0.65),
               ],
         stops: const [0.0, 0.35, 0.70, 1.0],
       ).createShader(rect);
@@ -490,6 +271,7 @@ class PillGlassRimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PillGlassRimPainter oldDelegate) {
-    return oldDelegate.isDark != isDark || oldDelegate.borderRadius != borderRadius;
+    return oldDelegate.isDark != isDark ||
+        oldDelegate.borderRadius != borderRadius;
   }
 }
