@@ -29,9 +29,15 @@
 
 ---
 
-## 🎬 App Demo
+## 🎬 App Intro
 
-<!-- Drag & drop your DEDO .mp4/.mov video directly here in the GitHub editor (or paste the https://github.com/user-attachments/assets/... link on its own line below) -->
+<div align="center">
+  <a href="assets/DEDO-INTRO.mp4">
+    <img src="assets/DEDO-INTRO.gif" width="300" alt="Dedo App Intro" />
+  </a>
+  <br/>
+  <sub>Click preview or <a href="assets/DEDO-INTRO.mp4">watch full HD intro video with audio (MP4)</a></sub>
+</div>
 
 ---
 
