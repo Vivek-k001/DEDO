@@ -25,6 +25,7 @@ import 'widgets/stacked_sticky_icon.dart';
 import '../notes/sticky_grid_overlay.dart';
 import '../../core/widgets/fluent_liquid_glass_button.dart';
 import '../../core/widgets/jelly_glass_button.dart';
+import '../../core/widgets/liquid_glass_segmented_control.dart';
 import '../tracklist/track_list_dashboard_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -138,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               bottom: (MediaQuery.of(context).padding.bottom > 0
                       ? MediaQuery.of(context).padding.bottom
                       : 14) +
-                  68 +
+                  74 +
                   14,
               child: AnimatedScale(
                 scale: _navIndex == 0 ? 1.0 : 0.0,
@@ -399,47 +400,21 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
           // ─── Liquid Glass Segmented Control ───────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: widget.isDark
-                    ? const Color(0xFF1C1C1E)
-                    : const Color(0xFFE5E5EA),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TabBar(
-                controller: widget.tabCtrl,
-                onTap: (_) => HapticFeedback.selectionClick(),
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(
-                  color: widget.isDark ? const Color(0xFF2C2C2E) : Colors.white,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x18000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 1.5),
-                    ),
-                  ],
+            child: LiquidGlassSegmentedControl(
+              controller: widget.tabCtrl,
+              isDark: widget.isDark,
+              items: [
+                LiquidSegmentItem(
+                  label: 'Pending',
+                  count: pending.length,
+                  accentColor: GlassTheme.accentPrimary,
                 ),
-                dividerColor: Colors.transparent,
-                labelColor: widget.isDark ? Colors.white : Colors.black,
-                unselectedLabelColor: const Color(0xFF8E8E93),
-                labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
-                  letterSpacing: -0.2,
+                LiquidSegmentItem(
+                  label: 'Done',
+                  count: completed.length,
+                  accentColor: GlassTheme.accentSuccess,
                 ),
-                unselectedLabelStyle: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13.5,
-                  letterSpacing: -0.2,
-                ),
-                tabs: [
-                  Tab(text: 'Pending (${pending.length})'),
-                  Tab(text: 'Done (${completed.length})'),
-                ],
-              ),
+              ],
             ),
           ),
 

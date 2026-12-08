@@ -29,6 +29,12 @@
 
 ---
 
+## 🎬 App Demo
+
+<!-- Drag & drop your DEDO .mp4/.mov video directly here in the GitHub editor (or paste the https://github.com/user-attachments/assets/... link on its own line below) -->
+
+---
+
 ## 📱 App Showcase
 
 <div align="center">
@@ -66,71 +72,23 @@
 
 ---
 
-## 🏗 Architecture
+## 📥 Download & Install
 
-Dedo is structured with a modular, feature-first approach:
+Grab the latest Android APK directly from the [**Releases**](https://github.com/Vivek-k001/DEDO/releases/latest) page:
 
-```text
-lib/
-├── core/             # Liquid Glass design tokens, theme engine, and glass components
-│   ├── theme/        # Light & dark glass palettes, opacity curves, color constants
-│   └── widgets/      # GlassContainer, GlassTextField, GlassButton, LiquidNavBar
-├── features/         # Domain-driven feature modules
-│   ├── home/         # Task dashboard, segmented filters, and swipeable task cards
-│   ├── task/         # Task creation sheet, priority tags, and time pickers
-│   ├── category/     # Custom category manager and palette selectors
-│   ├── profile/      # User settings, theme toggle, and statistics overview
-│   └── onboarding/   # Ambient greeting screen and profile setup
-├── models/           # Hive TypeAdapter models (Task, Category, UserProfile)
-├── providers/        # Riverpod state notifiers and reactive providers
-└── services/         # Hive database initialization & notification scheduling
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Flutter SDK (v3.19 or later)
-- Android SDK / Xcode for iOS
-- Android device or emulator running Android 8.0+
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Vivek-k001/DEDO.git
-   cd DEDO
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   flutter pub get
-   ```
-
-3. **Run the application:**
-   ```bash
-   flutter run
-   ```
-
-### Building the Release APK
-
-To build an optimized, standalone release APK for Android:
-
-```bash
-flutter build apk --release
-```
-
-The compiled APK will be located at:
-`build/app/outputs/flutter-apk/app-release.apk`
+1. Open [**Latest Release**](https://github.com/Vivek-k001/DEDO/releases/latest) (or browse all versions under [**Releases**](https://github.com/Vivek-k001/DEDO/releases)).
+2. Under **Assets**, download:
+   - **`dedo-arm64-v8a.apk`** *(recommended for modern Android phones, smaller download)*
+   - **`dedo-universal.apk`** *(universal fallback for any Android device)*
+3. Open the downloaded `.apk` on your Android device (Android 8.0+) and allow installation from unknown sources if prompted.
 
 ---
 
 ## 🤝 Developed By
 
-**VNJ Softworks**  
-Contact: [sdedodedo80@gmail.com](mailto:sdedodedo80@gmail.com)
+**VKR Softworks**  
+Contact: [vkrsoftworks@gmail.com](mailto:vkrsoftworks@gmail.com)  
+Website: [vkr-softworks.web.app](https://vkr-softworks.web.app/)
 
 ---
 
